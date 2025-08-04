@@ -22,7 +22,9 @@
         "backgroundColor": "#22c55e"
       },
       "package": "com.ecotec.pos",
-      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "BLUETOOTH", "BLUETOOTH_ADMIN"]
+      "compileSdkVersion": 34,
+      "targetSdkVersion": 28,
+      "minSdkVersion": 24
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,7 +33,16 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow Ecotec POS to use your location for tracking and receipt generation."
+          "locationAlwaysAndWhenInUsePermission": "Allow Ecotec POS to use your location for tracking and receipt generation.",
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "organization": "algodex",
+          "project": "react-native"
         }
       ]
     ]

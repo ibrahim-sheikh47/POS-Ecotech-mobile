@@ -116,7 +116,7 @@ const ProfileScreen = ({ navigation }) => {
             style={[styles.workStatus, { borderTopColor: theme.colors.border }]}
           >
             <View style={styles.statusRow}>
-              <View style={styles.statusItem}>
+              {/* <View style={styles.statusItem}>
                 <Ionicons name="time" size={16} color={theme.colors.info} />
                 <Text
                   style={[styles.statusLabel, { color: theme.colors.gray }]}
@@ -128,7 +128,7 @@ const ProfileScreen = ({ navigation }) => {
                 >
                   {getWorkingHours()}h
                 </Text>
-              </View>
+              </View> */}
 
               {/* <View style={styles.statusItem}>
                 <Ionicons
@@ -157,7 +157,7 @@ const ProfileScreen = ({ navigation }) => {
                 </Text>
               </View> */}
 
-              <View style={styles.statusItem}>
+              {/* <View style={styles.statusItem}>
                 <Ionicons
                   name={selectedPrinter ? "print" : "print-outline"}
                   size={16}
@@ -182,7 +182,7 @@ const ProfileScreen = ({ navigation }) => {
                 >
                   {selectedPrinter ? "Ready" : "Not Set"}
                 </Text>
-              </View>
+              </View> */}
             </View>
           </View>
         </Card>

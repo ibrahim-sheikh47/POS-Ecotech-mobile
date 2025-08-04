@@ -19,6 +19,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { SearchBar } from "../components/ui/SearchBar";
 
 const InventoryScreen = ({ navigation }) => {
+   useEffect(() => {
+      const sendTestError = async () => {
+        await Sentry.captureException(new Error("🧪 Sentry Test Error"));
+      };
+      sendTestError();
+    }, []);
   const { theme } = useTheme();
   const { user, userData } = useContext(AuthContext);
 

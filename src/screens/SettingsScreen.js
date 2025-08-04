@@ -1,4 +1,5 @@
-"use client";
+import * as Sentry from "@sentry/react-native";
+("use client");
 
 import { useState, useContext, useEffect } from "react";
 import {
@@ -21,6 +22,10 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const SettingsScreen = ({ navigation }) => {
+  useEffect(() => {
+    // This will throw a test error on mount
+    Sentry.captureException(new Error("🧪 Sentry Test Error"));
+  }, []);
   const { userData } = useContext(AuthContext);
   const { receiptSettings, updateReceiptSettings } = useContext(PrinterContext);
   const { theme, themeMode, toggleTheme } = useTheme();

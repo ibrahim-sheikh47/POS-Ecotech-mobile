@@ -277,8 +277,8 @@ const NewReceiptScreen = ({ navigation }) => {
 
   const handleCreateReceipt = async () => {
     if (!validateReceipt()) return;
-
     setLoading(true);
+
     try {
       if (selectedItems.length > 0) {
         console.log("Checking inventory availability for:", selectedItems);
@@ -293,7 +293,6 @@ const NewReceiptScreen = ({ navigation }) => {
           setLoading(false);
           return;
         }
-
         if (!availabilityCheck.allItemsAvailable) {
           const unavailableItemsText = availabilityCheck.unavailableItems
             .map(
@@ -344,7 +343,6 @@ const NewReceiptScreen = ({ navigation }) => {
       };
 
       console.log("Creating receipt with items:", formattedItems);
-
       const result = await createReceipt(receipt);
       if (!result.success) {
         throw new Error(result.error || "Failed to create receipt");
@@ -356,19 +354,37 @@ const NewReceiptScreen = ({ navigation }) => {
         createdAt: new Date(),
       };
 
+      // 🎯 Updated print handling with better feedback
+      console.log("🖨️ Attempting to print receipt...");
       const printResult = await printReceipt(printData);
+
       if (printResult.success) {
-        const printMethod =
-          printResult.method === "bluetooth" ? "Bluetooth printer" : "PDF";
+        const printMethod = printResult.method || "unknown";
+        console.log(`✅ Print successful via: ${printMethod}`);
+
+        let successMessage = "Receipt created and printed successfully!";
+        if (printMethod === "built-in-android-service") {
+          successMessage = "Receipt printed via built-in printer! ✅";
+        } else if (printMethod === "android-print-dialog") {
+          successMessage = "Receipt printed via system printer! ✅";
+        } else if (printMethod === "bluetooth") {
+          successMessage = "Receipt printed via Bluetooth! ✅";
+        } else if (printMethod === "pdf") {
+          successMessage = "Receipt saved as PDF! 📄";
+        }
+
         showToast({
-          message: `Receipt created and printed via ${printMethod}! Inventory updated.`,
+          message: successMessage,
           type: "success",
         });
+
         resetReceiptState();
         navigation.replace("ReceiptDetails", { receipt: printData });
       } else {
+        console.log(`❌ Print failed: ${printResult.error}`);
         showToast({
-          message: "Receipt saved and inventory updated, but printing failed",
+          message:
+            "Receipt saved but printing failed. Check printer connection.",
           type: "warning",
         });
         resetReceiptState();
@@ -901,32 +917,57 @@ const NewReceiptScreen = ({ navigation }) => {
               </TouchableOpacity>
             </Card>
           ) : (
-            <Card style={styles.section}>
-              <View style={styles.printerContainer}>
-                <View style={styles.printerInfo}>
-                  <View style={styles.printerStatus}>
-                    <Ionicons
-                      name="print"
-                      size={16}
-                      color={theme.colors.success}
-                    />
+            <>
+              // Replace the printer status section in your NewReceiptScreen.js
+              with this:
+              {/* Printer Status - Updated for Built-in Android Print Service */}
+              <Card style={styles.section}>
+                <View style={styles.printerContainer}>
+                  <View style={styles.printerInfo}>
+                    <View style={styles.printerStatus}>
+                      <Ionicons
+                        name="print"
+                        size={16}
+                        color={theme.colors.success}
+                      />
+                      <Text
+                        style={[
+                          styles.printerText,
+                          { color: theme.colors.gray },
+                        ]}
+                      >
+                        {Platform.OS === "android"
+                          ? "Built-in Print Service Ready"
+                          : bluetoothSupported && selectedPrinter
+                          ? `Bluetooth: ${selectedPrinter.name}`
+                          : "System Printer Ready"}
+                      </Text>
+                    </View>
                     <Text
-                      style={[styles.printerText, { color: theme.colors.gray }]}
+                      style={[
+                        styles.printerSubtext,
+                        { color: theme.colors.gray },
+                      ]}
                     >
-                      Built-in Printer Ready
+                      {Platform.OS === "android"
+                        ? "Using Android's default print service"
+                        : bluetoothSupported && selectedPrinter
+                        ? "Tap to change printer"
+                        : "Using device's built-in printing"}
                     </Text>
                   </View>
-                  <Text
-                    style={[
-                      styles.printerSubtext,
-                      { color: theme.colors.gray },
-                    ]}
-                  >
-                    Using device's built-in printing functionality
-                  </Text>
+                  {bluetoothSupported && Platform.OS !== "android" && (
+                    <TouchableOpacity onPress={() => setShowPrinterModal(true)}>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={20}
+                        color={theme.colors.gray}
+                      />
+                    </TouchableOpacity>
+                  )}
                 </View>
-              </View>
-            </Card>
+              </Card>
+            </>
           )}
         </ScrollView>
 
